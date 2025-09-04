@@ -4,7 +4,7 @@ class MockProfileRepository {
     return {
       'name': 'Serdar Turkmen',
       'email': 'serdar.turkmen@example.com',
-      'subscriptionEnd': '01/01/2026',
+      'subscriptionEnd': '01/11/2025',
       'avatar': 'assets/images/profile_photo.jpg',
     };
   }

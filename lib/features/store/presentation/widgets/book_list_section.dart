@@ -1,21 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:sanly_kitap/features/cart/domain/entities/cart_item.dart';
+import 'package:sanly_kitap/features/cart/presentation/bloc/cart_bloc.dart';
+import 'package:sanly_kitap/features/cart/presentation/bloc/cart_event.dart';
+import 'package:sanly_kitap/features/store/data/models/favorite_book_model.dart';
+import 'package:sanly_kitap/features/store/domain/entities/book.dart';
+import 'package:sanly_kitap/features/store/presentation/bloc/favorite_bloc.dart';
+import 'package:sanly_kitap/features/store/presentation/bloc/favorite_event.dart';
+import 'package:sanly_kitap/features/store/presentation/bloc/favorite_state.dart';
+import 'package:sanly_kitap/features/store/presentation/pages/books_detail_page.dart';
 
-class BookListSection extends StatefulWidget {
+class BookListSection extends StatelessWidget {
   final String title;
-  final List<Map<String, String>> books;
+  final List<Book> books;
 
-  const BookListSection({
-    super.key,
-    required this.title,
-    required this.books,
-  });
-
-  @override
-  State<BookListSection> createState() => _BookListSectionState();
-}
-
-class _BookListSectionState extends State<BookListSection> {
-  final Set<int> favoritedBooks = {};
+  const BookListSection({super.key, required this.title, required this.books});
 
   @override
   Widget build(BuildContext context) {
@@ -25,10 +24,7 @@ class _BookListSectionState extends State<BookListSection> {
         children: [
           Row(
             children: [
-              Text(
-                widget.title,
-                style: Theme.of(context).textTheme.titleLarge,
-              ),
+              Text(title, style: Theme.of(context).textTheme.titleLarge),
             ],
           ),
           SizedBox(
@@ -36,18 +32,23 @@ class _BookListSectionState extends State<BookListSection> {
             height: 265,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              itemCount: widget.books.length,
+              itemCount: books.length,
               itemBuilder: (context, index) {
-                final book = widget.books[index];
+                final book = books[index];
                 return InkWell(
                   onTap: () {
-                    // Navigator.push(context, MaterialPageRoute(
-                    //   builder: (_) => BooksDetailPage(book: book) ));
-                    print('Tapped on book: ${book['title']}');
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (context) => BooksDetailPage(book: book),
+                      ),
+                    );
                   },
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 2),
-                    margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                    margin: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 12,
+                    ),
                     width: 180,
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(16),
@@ -63,39 +64,58 @@ class _BookListSectionState extends State<BookListSection> {
                       borderRadius: BorderRadius.circular(16),
                       child: Stack(
                         children: [
-                          Image.asset(
-                            'assets/images/kitap_kapagi.jpg',
+                          Image.network(
+                            book.image,
                             fit: BoxFit.cover,
                             height: double.infinity,
                             width: double.infinity,
+                            errorBuilder: (context, error, stackTrace) {
+                              return const Center(child: Icon(Icons.error));
+                            },
                           ),
                           Positioned(
                             top: 4,
                             right: 4,
-                            child: InkWell(
-                              onTap: () {
-                                setState(() {
-                                  if (favoritedBooks.contains(index)) {
-                                    favoritedBooks.remove(index);
-                                  } else {
-                                    favoritedBooks.add(index);
+                            child: Container(
+                              padding: const EdgeInsets.all(1),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.5),
+                                shape: BoxShape.circle,
+                              ),
+                              child: BlocBuilder<FavoriteBloc, FavoriteState>(
+                                builder: (context, state) {
+                                  bool isFavorite = false;
+                                  if (state is FavoriteLoaded) {
+                                    isFavorite = state.favorites.any(
+                                      (b) => b.id == book.id,
+                                    );
                                   }
-                                });
-                              },
-                              child: Container(
-                                padding: const EdgeInsets.all(10),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.8),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  favoritedBooks.contains(index)
-                                      ? Icons.favorite
-                                      : Icons.favorite_border,
-                                  color: favoritedBooks.contains(index)
-                                      ? Colors.red
-                                      : Colors.black,
-                                ),
+
+                                  return IconButton(
+                                    iconSize: 30,
+                                    icon: Icon(
+                                      isFavorite
+                                          ? Icons.favorite
+                                          : Icons.favorite_border,
+                                      color: isFavorite
+                                          ? Colors.red
+                                          : Colors.grey,
+                                    ),
+                                    onPressed: () {
+                                      if (isFavorite) {
+                                        context.read<FavoriteBloc>().add(
+                                          RemoveFavorite(book.id),
+                                        );
+                                      } else {
+                                        context.read<FavoriteBloc>().add(
+                                          AddFavorite(
+                                            FavoriteBookModel.fromEntity(book),
+                                          ),
+                                        );
+                                      }
+                                    },
+                                  );
+                                },
                               ),
                             ),
                           ),
@@ -107,15 +127,17 @@ class _BookListSectionState extends State<BookListSection> {
                               padding: const EdgeInsets.all(8),
                               color: Colors.black.withOpacity(0.6),
                               child: Row(
-                                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
                                 children: [
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       mainAxisSize: MainAxisSize.min,
                                       children: [
                                         Text(
-                                          book['title'] ?? '',
+                                          book.title,
                                           style: const TextStyle(
                                             fontWeight: FontWeight.bold,
                                             fontSize: 16,
@@ -125,7 +147,7 @@ class _BookListSectionState extends State<BookListSection> {
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                         Text(
-                                          book['author'] ?? '',
+                                          book.author,
                                           style: TextStyle(
                                             fontSize: 14,
                                             color: Colors.grey[300],
@@ -134,7 +156,7 @@ class _BookListSectionState extends State<BookListSection> {
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                         Text(
-                                          '${book['price']} TMT',
+                                          '${book.price} TMT',
                                           style: const TextStyle(
                                             fontSize: 16,
                                             color: Colors.greenAccent,
@@ -150,7 +172,32 @@ class _BookListSectionState extends State<BookListSection> {
                                     child: InkWell(
                                       customBorder: const CircleBorder(),
                                       onTap: () {
-                                        print('Sepete eklendi: ${book['title']}');
+                                        final priceToAdd =
+                                            book.discountPrice ?? book.price;
+                                        final cartItem = CartItem(
+                                          id: book.id,
+                                          title: book.title,
+                                          author: book.author,
+                                          price: priceToAdd,
+                                          imageUrl: book.image,
+                                          quantity: 1,
+                                          bookId: book.id,
+                                        );
+                                        context.read<CartBloc>().add(
+                                          AddToCartEvent(cartItem),
+                                        );
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
+                                          SnackBar(
+                                            content: Text(
+                                              '${book.title} sebete goşuldy!',
+                                            ),
+                                            duration: const Duration(
+                                              seconds: 2,
+                                            ),
+                                          ),
+                                        );
                                       },
                                       child: const Padding(
                                         padding: EdgeInsets.all(10.0),

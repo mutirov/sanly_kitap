@@ -4,6 +4,8 @@ import 'package:sanly_kitap/features/profile/data/repositories/mock_profile_repo
 import 'package:sanly_kitap/features/profile/presentation/bloc/profile_bloc.dart';
 import 'package:sanly_kitap/features/profile/presentation/bloc/profile_event.dart';
 import 'package:sanly_kitap/features/profile/presentation/bloc/profile_state.dart';
+import 'package:sanly_kitap/features/profile/presentation/pages/favorited_books.dart';
+import 'package:sanly_kitap/features/profile/presentation/pages/order_hsitory_dart.dart';
 import 'package:sanly_kitap/features/profile/presentation/widgets/profile_option_tile.dart';
 
 class ProfilePage extends StatelessWidget {
@@ -42,7 +44,7 @@ class ProfilePage extends StatelessWidget {
                 children: [
                   const CircleAvatar(
                     radius: 40,
-                    backgroundImage: AssetImage('assets/images/avatar.png'),
+                    backgroundImage: AssetImage('assets/images/profile_photo.jpg'),
                   ),
                   const SizedBox(width: 20),
                   Expanded(
@@ -63,7 +65,7 @@ class ProfilePage extends StatelessWidget {
                         ),
                         SizedBox(height: 4),
                         Text(
-                          'Abonelik bitiş tarihi: ${state.subscriptionEnd}',
+                          'Abunalyk bitiş taryhy: ${state.subscriptionEnd}',
                           style: TextStyle(fontSize: 14, color: Colors.grey),
                         ),
                       ],
@@ -93,7 +95,7 @@ class ProfilePage extends StatelessWidget {
                         margin: const EdgeInsets.only(right: 8),
                         child: Center(
                           child: Text(
-                            'Abonelik uzatma',
+                            'Abuna Täzelenmesi',
                             style: TextStyle(
                               fontSize: 16,
                               color: Colors.greenAccent,
@@ -124,7 +126,7 @@ class ProfilePage extends StatelessWidget {
                         margin: const EdgeInsets.only(right: 8),
                         child: Center(
                           child: Text(
-                            'Hediye Kartı',
+                            'Sowgat Karty',
                             style: TextStyle(
                               fontSize: 16,
                               color: Colors.blueAccent,
@@ -147,45 +149,55 @@ class ProfilePage extends StatelessWidget {
               child: Column(
                 children: [
                   ProfileOptionTile(
-                    icon: Icons.cloud_download_rounded,
-                    title: 'Yuklenen e-kitaplar',
-                    onTap: () => print('Yuklenenler'),
-                  ),
-                  Divider(color: Colors.grey[700], height: 1),
-                  ProfileOptionTile(
-                    icon: Icons.menu_book_rounded,
-                    title: 'Halan E-kitaplarym',
-                    onTap: () => print('Halan e-kitaplarym tapped'),
-                  ),
-                  Divider(color: Colors.grey[700], height: 1),
-                  ProfileOptionTile(
                     icon: Icons.favorite,
                     title: 'Halan kitaplarym',
-                    onTap: () => print('Halan kitaplarym tapped'),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => FavoritedBooks(),
+                        ),
+                      );
+                    },
                   ),
                   Divider(color: Colors.grey[700], height: 1),
-      
+
                   ProfileOptionTile(
                     icon: Icons.history,
                     title: 'Sargyt geçmişi',
-                    onTap: () => print('Sargyt geçmişi tapped'),
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => OrderHistoryPage(orders: []),
+                        ),
+                      );
+                    },
                   ),
                   Divider(color: Colors.grey[700], height: 1),
-      
+
                   ProfileOptionTile(
                     icon: Icons.credit_card,
-                    title: 'Kredit Kartlarym',
+                    title: 'Kredit Kartlarym (optional)',
                     onTap: () => print('Kredit Kartlarym tapped'),
                   ),
                   Divider(color: Colors.grey[700], height: 1),
-      
+
                   ProfileOptionTile(
                     icon: Icons.location_on,
                     title: 'Adreslerim',
-                    onTap: () => print('Adreslerim tapped'),
+                    onTap: () => {
+                      print('Adreslerim tapped'),
+                      // Navigator.push(
+                      //   context,
+                      //   MaterialPageRoute(
+                      //     builder: (context) => SavedAddressesPage(),
+                      //   ),
+                      // )
+                    },
                   ),
                   Divider(color: Colors.grey[700], height: 1),
-      
+
                   ProfileOptionTile(
                     icon: Icons.help_outline,
                     title: 'Goldaw',
@@ -194,7 +206,7 @@ class ProfilePage extends StatelessWidget {
                 ],
               ),
             ),
-      
+
             const SizedBox(height: 30),
             SizedBox(
               width: double.infinity,

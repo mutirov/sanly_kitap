@@ -1,90 +1,109 @@
 import 'package:flutter/material.dart';
-import 'package:sanly_kitap/features/read/domain/entities/mock_book.dart';
+import 'package:sanly_kitap/features/read/domain/entities/ebook.dart';
+import 'package:sanly_kitap/features/read/presentation/pages/book_detail_page.dart';
 
-class HorizontalBooksList extends StatelessWidget {
+class HorizontalBookList extends StatelessWidget {
   final String title;
-  final List<Book> books;
-  final VoidCallback? onSeeAll;
-  final Function(Book) onBookTap;
+  final List<EBook> eBooks;
 
-  const HorizontalBooksList({
-    super.key,
-    required this.title,
-    required this.books,
-    required this.onBookTap,
-    this.onSeeAll,
-  });
+  HorizontalBookList({super.key, required this.title, required this.eBooks});
+
+  final Set<EBook> favoritedBooks = {};
 
   @override
   Widget build(BuildContext context) {
-    if (books.isEmpty) return  Container(child: Center(child: Text("No Books Available")),);
+    if (eBooks.isEmpty) return SizedBox.shrink();
 
     return Padding(
-      padding: const EdgeInsets.all(12),
+      padding: const EdgeInsets.only(top: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // Başlık ve "Tümünü Gör"
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 12.0),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  title,
-                  style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
-                ),
-                if (onSeeAll != null)
-                  TextButton(
-                    onPressed: onSeeAll,
-                    child: const Text("Tümünü Gör"),
-                  ),
-              ],
-            ),
-          ),
-      
-          // Kitap listesi
+          Text(title, style: Theme.of(context).textTheme.titleLarge),
+          const SizedBox(height: 12),
           SizedBox(
-            height: 200, // kitap kart yüksekliği
+            height: 250,
             child: ListView.builder(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              itemCount: books.length,
+              itemCount: eBooks.length,
               itemBuilder: (context, index) {
-                final book = books[index];
+                final book = eBooks[index];
                 return GestureDetector(
-                  onTap: () => onBookTap(book),
+                  onTap: () {
+                    // Kitap detay sayfasına git
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => BookDetailPage(eBook: book),
+                      ),
+                    );
+                  },
                   child: Container(
-                    width: 120,
-                    margin: const EdgeInsets.symmetric(horizontal: 6.0),
+                    decoration: BoxDecoration(
+                      color: Colors.transparent,
+                      borderRadius: BorderRadius.circular(12),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black12,
+                          blurRadius: 4,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    width: 160,
+                    margin: const EdgeInsets.symmetric(horizontal: 8),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Kitap kapağı
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(8),
-                          // child: Image.network(
-                          //   book.coverUrl,
-                          //   height: 160,
-                          //   width: 120,
-                          //   fit: BoxFit.cover,
-                          //   errorBuilder: (_, __, ___) => Container(
-                          //     height: 160,
-                          //     width: 120,
-                          //     color: Colors.grey.shade300,
-                          //     child: const Icon(Icons.book, size: 40),
-                          //   ),
-                          // ),
+                        // Kitap resmi + favori butonu
+                        Stack(
+                          children: [
+                            ClipRRect(
+                              borderRadius: BorderRadius.circular(12),
+                              child: Image.network(
+                                book.cover,
+                                fit: BoxFit.cover,
+                                height: 180,
+                                width: double.infinity,
+                                errorBuilder: (context, error, stackTrace) {
+                                  return Container(
+                                    color: Colors.grey[300],
+                                    child: const Icon(
+                                      Icons.error,
+                                      color: Colors.red,
+                                    ),
+                                  );
+                                },
+                              ),
+                            ),
+                          ],
                         ),
-                        const SizedBox(height: 4),
-                        // Kitap adı
-                        Text(
-                          book.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: Theme.of(context).textTheme.bodySmall,
+                        const SizedBox(height: 8),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              book.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                                color: Colors.white,
+                              ),
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              book.author,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Colors.grey[700],
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),

@@ -35,24 +35,23 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     ExtendSubscription event,
     Emitter<ProfileState> emit,
   ) async {
-    if (state is! ProfileLoaded)
+    if (state is! ProfileLoaded) {
       return; //Şu anki state ProfileLoaded değilse, bu fonksiyonu çalıştırma.
+    }
     final currentState = state as ProfileLoaded;
 
     final success = await _mockProfileRepository.extendSubscription();
     if (success) {
-      print('Abunalyk üstünlikli uzaldyldy');
       // meselem abunalygy bir yyl uzadyp bilers
       emit(
         ProfileLoaded(
           name: currentState.name,
           email: currentState.email,
-          subscriptionEnd: '01/01/2027',
+          subscriptionEnd: '31/12/2026',
           avatar: currentState.avatar,
         ),
       );
     } else {
-      print('Abunalyk uzaldylanda kynçylyk ýüze çykdy');
       emit(ProfileError('Abunalyk uzaldylanda kynçylyk ýüze çykdy'));
     }
   }
@@ -61,8 +60,9 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     RedeemGiftCard event,
     Emitter<ProfileState> emit,
   ) async {
-    if (state is! ProfileLoaded)
+    if (state is! ProfileLoaded) {
       return; //Şu anki state ProfileLoaded değilse, bu fonksiyonu çalıştırma.
+    }
     final currentState = state as ProfileLoaded;
 
     // Mock kodu, gerçek uygulamada kullanıcıdan alınan kodu kullanmalısınız
@@ -70,16 +70,16 @@ class ProfileBloc extends Bloc<ProfileEvent, ProfileState> {
     final success = await _mockProfileRepository.redeemGiftCard(mockMode);
 
     if (success) {
-      print('Sowat kartochka üstünlikli ulanyldy');
       emit(
         ProfileLoaded(
           name: currentState.name,
           email: currentState.email,
-          subscriptionEnd: '31/12/2025',
+          subscriptionEnd: '31/03/2026',
           avatar: currentState.avatar,
         ),
       );
     } else {
+      // ignore: avoid_print
       print('Sowat kartochka ulanylanda kynçylyk ýüze çykdy');
       emit(ProfileError('Sowat kartochka ulanylanda kynçylyk ýüze çykdy'));
     }

@@ -1,7 +1,9 @@
 abstract class StoreEvent {}
 
-class FetchBooksEvent extends StoreEvent {
-  final String category;
+class FetchBooksEvent extends StoreEvent {}
 
-  FetchBooksEvent(this.category);
+class SearchBookEvent extends StoreEvent {
+  final String query;
+
+  SearchBookEvent(this.query);
 }

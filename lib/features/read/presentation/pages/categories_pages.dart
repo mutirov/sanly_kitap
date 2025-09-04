@@ -1,24 +1,15 @@
 import 'package:flutter/material.dart';
 
-class CategoriesPages extends StatelessWidget {
-  const CategoriesPages({super.key});
+class CategoryPage extends StatelessWidget {
+  final String categoryName;
+  const CategoryPage({super.key, required this.categoryName});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Kategoriyalar'),
-        centerTitle: true,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back),
-          onPressed: () => Navigator.pop(context),
-        ),
-      ),
+      appBar: AppBar(title: Text(categoryName)),
       body: Center(
-        child: Text(
-          'Bu bölümde kategoriler listelenecek.',
-          style: TextStyle(fontSize: 18, color: Colors.grey.shade600),
-        ),
+        child: Text("$categoryName sahypasy"),
       ),
     );
   }
